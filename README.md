@@ -41,6 +41,8 @@
 - 右键单击 Windows 开始菜单，选择 PowerShell 或“终端”（不是 CMD）。
 - 复制并粘贴以下代码，然后按 Enter 键\
   `iwr -useb https://raw.githubusercontent.com/stalxjason/IDM-Activation-Script/main/IAS.ps1 | iex`
+- 如果主地址无法连接，可改用备用命令\
+  `iwr -useb https://github.com/stalxjason/IDM-Activation-Script/raw/refs/heads/main/IAS.ps1 | iex`
 - 启动器会下载并运行本仓库的汉化版脚本，随后按照屏幕上的说明操作即可。
 
 ### 方法二——传统方式
