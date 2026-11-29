@@ -10,7 +10,7 @@
 
 一个用于激活 [Internet Download Manager](https://www.internetdownloadmanager.com/) 或重置其试用期的开源工具。
 
-本仓库已将主脚本 `IAS.cmd` 的菜单、提示和输出信息汉化。本文档中的外部链接和在线命令仍指向上游项目；在线命令获取的是上游原版脚本，如需使用汉化版，请直接运行本仓库中的 `IAS.cmd`。
+本仓库已将主脚本 `IAS.cmd` 的菜单、提示和输出信息汉化，并提供适配中文编码的 `IAS.ps1` 在线启动器。
 
 ## 功能
 
@@ -40,15 +40,14 @@
 
 - 右键单击 Windows 开始菜单，选择 PowerShell 或“终端”（不是 CMD）。
 - 复制并粘贴以下代码，然后按 Enter 键\
-  `irm https://massgrave.dev/ias | iex`
-- 随后会显示激活选项，按照屏幕上的说明操作即可。
-- 注意：此在线命令获取上游原版脚本，并非本仓库的汉化版本。
+  `iwr -useb https://raw.githubusercontent.com/stalxjason/IDM-Activation-Script/main/IAS.ps1 | iex`
+- 启动器会下载并运行本仓库的汉化版脚本，随后按照屏幕上的说明操作即可。
 
 ### 方法二——传统方式
 
-- 从 [GitHub](https://github.com/WindowsAddict/IDM-Activation-Script/archive/refs/heads/main.zip) 或 [Bitbucket](https://bitbucket.org/WindowsAddict/idm-activation-script/get/main.zip) 下载文件。
+- 从 [GitHub](https://github.com/stalxjason/IDM-Activation-Script/archive/refs/heads/main.zip) 下载本仓库的汉化版文件。
 - 右键单击下载的 ZIP 文件并解压。
-- 在解压后的文件夹中，运行名为 `IAS.cmd` 的文件。使用本仓库的汉化脚本时，请运行本仓库中的该文件。
+- 在解压后的文件夹中，运行名为 `IAS.cmd` 的文件。
 - 随后会显示激活选项，按照屏幕上的说明操作即可。
 
 ## 功能说明
