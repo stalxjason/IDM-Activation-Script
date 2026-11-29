@@ -1,44 +1,45 @@
 @set iasver=1.2
 @setlocal DisableDelayedExpansion
 @echo off
+chcp 936 >nul
 
 
 
 ::============================================================================
 ::
-::   IDM Activation Script (IAS)
+::   IDM 激活脚本 (IAS)
 ::
-::   Homepages: https://github.com/WindowsAddict/IDM-Activation-Script
+::   项目主页: https://github.com/WindowsAddict/IDM-Activation-Script
 ::              https://massgrave.dev/idm-activation-script
 ::
-::       Email: windowsaddict@protonmail.com
+::       电子邮箱: windowsaddict@protonmail.com
 ::
 ::============================================================================
 
 
 
-::  To activate, run the script with "/act" parameter or change 0 to 1 in below line
+::  要执行激活，请使用 "/act" 参数运行脚本，或将下一行中的 0 改为 1
 set _activate=0
 
-::  To Freeze the 30 days trial period, run the script with "/frz" parameter or change 0 to 1 in below line
+::  要冻结 30 天试用期，请使用 "/frz" 参数运行脚本，或将下一行中的 0 改为 1
 set _freeze=0
 
-::  To reset the activation and trial, run the script with "/res" parameter or change 0 to 1 in below line
+::  要重置激活和试用状态，请使用 "/res" 参数运行脚本，或将下一行中的 0 改为 1
 set _reset=0
 
-::  If value is changed in above lines or parameter is used then script will run in unattended mode
+::  如果修改了上述值或使用了参数，脚本将以无人值守模式运行
 
 ::========================================================================================================================================
 
-::  Set Path variable, it helps if it is misconfigured in the system
+::  设置 Path 变量，避免系统 Path 配置错误造成影响
 
 set "PATH=%SystemRoot%\System32;%SystemRoot%\System32\wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0\"
 if exist "%SystemRoot%\Sysnative\reg.exe" (
 set "PATH=%SystemRoot%\Sysnative;%SystemRoot%\Sysnative\wbem;%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\;%PATH%"
 )
 
-:: Re-launch the script with x64 process if it was initiated by x86 process on x64 bit Windows
-:: or with ARM64 process if it was initiated by x86/ARM32 process on ARM64 Windows
+:: 如果在 64 位 Windows 上由 x86 进程启动，则使用 x64 进程重新启动脚本
+:: 如果在 ARM64 Windows 上由 x86/ARM32 进程启动，则使用 ARM64 进程重新启动脚本
 
 set "_cmdf=%~f0"
 for %%# in (%*) do (
@@ -52,7 +53,7 @@ start %SystemRoot%\Sysnative\cmd.exe /c ""!_cmdf!" %* r1"
 exit /b
 )
 
-:: Re-launch the script with ARM32 process if it was initiated by x64 process on ARM64 Windows
+:: 如果在 ARM64 Windows 上由 x64 进程启动，则使用 ARM32 进程重新启动脚本
 
 if exist %SystemRoot%\SysArm32\cmd.exe if %PROCESSOR_ARCHITECTURE%==AMD64 if not defined r2 (
 setlocal EnableDelayedExpansion
@@ -65,27 +66,27 @@ exit /b
 set "blank="
 set "mas=ht%blank%tps%blank%://mass%blank%grave.dev/"
 
-::  Check if Null service is working, it's important for the batch script
+::  检查 Null 服务是否正常运行，批处理脚本依赖此服务
 
 sc query Null | find /i "RUNNING"
 if %errorlevel% NEQ 0 (
 echo:
-echo Null service is not running, script may crash...
+echo Null 服务未运行，脚本可能会崩溃……
 echo:
 echo:
-echo Help - %mas%idm-activation-script.html#Troubleshoot
+echo 帮助 - %mas%idm-activation-script.html#Troubleshoot
 echo:
 echo:
 ping 127.0.0.1 -n 10
 )
 cls
 
-::  Check LF line ending
+::  检查是否存在 LF 换行符问题
 
 pushd "%~dp0"
 >nul findstr /v "$" "%~nx0" && (
 echo:
-echo Error: Script either has LF line ending issue or an empty line at the end of the script is missing.
+echo 错误：脚本存在 LF 换行符问题，或脚本末尾缺少空行。
 echo:
 ping 127.0.0.1 -n 6 >nul
 popd
@@ -97,7 +98,7 @@ popd
 
 cls
 color 07
-title  IDM Activation Script %iasver%
+title  IDM 激活脚本 %iasver%
 
 set _args=
 set _elev=
@@ -150,8 +151,8 @@ set  "_Green="Black" "Green""
 set "_Yellow="Black" "Yellow""
 )
 
-set "nceline=echo: &echo ==== ERROR ==== &echo:"
-set "eline=echo: &call :_color %Red% "==== ERROR ====" &echo:"
+set "nceline=echo: &echo ==== 错误 ==== &echo:"
+set "eline=echo: &call :_color %Red% "==== 错误 ====" &echo:"
 set "line=___________________________________________________________________________________________________"
 set "_buf={$W=$Host.UI.RawUI.WindowSize;$B=$Host.UI.RawUI.BufferSize;$W.Height=34;$B.Height=300;$Host.UI.RawUI.WindowSize=$W;$Host.UI.RawUI.BufferSize=$B;}"
 
@@ -159,20 +160,20 @@ set "_buf={$W=$Host.UI.RawUI.WindowSize;$B=$Host.UI.RawUI.BufferSize;$W.Height=3
 
 if %winbuild% LSS 7600 (
 %nceline%
-echo Unsupported OS version Detected [%winbuild%].
-echo Project is supported only for Windows 7/8/8.1/10/11 and their Server equivalent.
+echo 检测到不受支持的操作系统版本 [%winbuild%]。
+echo 本项目仅支持 Windows 7/8/8.1/10/11 及对应的 Server 版本。
 goto done2
 )
 
 for %%# in (powershell.exe) do @if "%%~$PATH:#"=="" (
 %nceline%
-echo Unable to find powershell.exe in the system.
+echo 在系统中找不到 powershell.exe。
 goto done2
 )
 
 ::========================================================================================================================================
 
-::  Fix for the special characters limitation in path name
+::  处理路径名称中特殊字符的限制
 
 set "_work=%~dp0"
 if "%_work:~-1%"=="\" set "_work=%_work:~0,-1%"
@@ -193,46 +194,46 @@ setlocal EnableDelayedExpansion
 echo "!_batf!" | find /i "!_ttemp!" %nul1% && (
 if /i not "!_work!"=="!_ttemp!" (
 %eline%
-echo Script is launched from the temp folder,
-echo Most likely you are running the script directly from the archive file.
+echo 脚本正在从临时文件夹运行，
+echo 你很可能是直接通过压缩文件运行的脚本。
 echo:
-echo Extract the archive file and launch the script from the extracted folder.
+echo 请先解压压缩文件，再从解压后的文件夹运行脚本。
 goto done2
 )
 )
 
 ::========================================================================================================================================
 
-::  Check PowerShell
+::  检查 PowerShell
 
 REM :PowerShellTest: $ExecutionContext.SessionState.LanguageMode :PowerShellTest:
 
-%psc% "$f=[io.file]::ReadAllText('!_batp!') -split ':PowerShellTest:\s*';iex ($f[1])" | find /i "FullLanguage" %nul1% || (
+%psc% "$f=[io.file]::ReadAllText('!_batp!', [Text.Encoding]::GetEncoding(936)) -split ':PowerShellTest:\s*';iex ($f[1])" | find /i "FullLanguage" %nul1% || (
 %eline%
 %psc% $ExecutionContext.SessionState.LanguageMode
 echo:
-echo PowerShell is not working. Aborting...
-echo If you have applied restrictions on Powershell then undo those changes.
+echo PowerShell 无法正常工作，正在退出……
+echo 如果你对 PowerShell 设置了限制，请撤销这些更改。
 echo:
-echo Check this page for help. %mas%idm-activation-script.html#Troubleshoot
+echo 请查看此页面获取帮助。%mas%idm-activation-script.html#Troubleshoot
 goto done2
 )
 
 ::========================================================================================================================================
 
-::  Elevate script as admin and pass arguments and preventing loop
+::  以管理员身份提升脚本权限并传递参数，同时防止循环
 
 %nul1% fltmc || (
 if not defined _elev %psc% "start cmd.exe -arg '/c \"!_PSarg!\"' -verb runas" && exit /b
 %eline%
-echo This script requires admin privileges.
-echo To do so, right click on this script and select 'Run as administrator'.
+echo 此脚本需要管理员权限。
+echo 请右键单击此脚本，然后选择“以管理员身份运行”。
 goto done2
 )
 
 ::========================================================================================================================================
 
-::  Disable QuickEdit and launch from conhost.exe to avoid Terminal app
+::  禁用快速编辑模式，并通过 conhost.exe 启动以避开终端应用
 
 set quedit=
 set terminal=
@@ -265,7 +266,7 @@ if defined quedit goto :skipQE
 
 ::========================================================================================================================================
 
-::  Check for updates
+::  检查更新
 
 set -=
 set old=
@@ -277,14 +278,14 @@ if not [%%#]==[] (echo "%%#" | find "127.69" %nul1% && (echo "%%#" | find "127.6
 if defined old (
 echo ________________________________________________
 %eline%
-echo You are running outdated version IAS %iasver%
+echo 你正在使用旧版本 IAS %iasver%
 echo ________________________________________________
 echo:
 if not %_unattended%==1 (
-echo [1] Get Latest IAS
-echo [0] Continue Anyway
+echo [1] 获取最新版 IAS
+echo [0] 仍然继续
 echo:
-call :_color %_Green% "Enter a menu option in the Keyboard [1,0] :"
+call :_color %_Green% "请输入菜单选项 [1,0]："
 choice /C:10 /N
 if !errorlevel!==2 rem
 if !errorlevel!==1 (start https://github.com/WindowsAddict/IDM-Activation-Script & start %mas%/idm-activation-script & exit /b)
@@ -294,24 +295,24 @@ if !errorlevel!==1 (start https://github.com/WindowsAddict/IDM-Activation-Script
 ::========================================================================================================================================
 
 cls
-title  IDM Activation Script %iasver%
+title  IDM 激活脚本 %iasver%
 
 echo:
-echo Initializing...
+echo 正在初始化……
 
-::  Check WMI
+::  检查 WMI
 
 %psc% "Get-WmiObject -Class Win32_ComputerSystem | Select-Object -Property CreationClassName" %nul2% | find /i "computersystem" %nul1% || (
 %eline%
 %psc% "Get-WmiObject -Class Win32_ComputerSystem | Select-Object -Property CreationClassName"
 echo:
-echo WMI is not working. Aborting...
+echo WMI 无法正常工作，正在退出……
 echo:
-echo Check this page for help. %mas%idm-activation-script.html#Troubleshoot
+echo 请查看此页面获取帮助。%mas%idm-activation-script.html#Troubleshoot
 goto done2
 )
 
-::  Check user account SID
+::  检查用户账户 SID
 
 set _sid=
 for /f "delims=" %%a in ('%psc% "([System.Security.Principal.NTAccount](Get-WmiObject -Class Win32_ComputerSystem).UserName).Translate([System.Security.Principal.SecurityIdentifier]).Value" %nul6%') do (set _sid=%%a)
@@ -324,15 +325,15 @@ reg query HKU\%_sid%\Software %nul% || (
 %eline%
 echo:
 echo [%_sid%]
-echo User Account SID not found. Aborting...
+echo 找不到用户账户 SID，正在退出……
 echo:
-echo Check this page for help. %mas%idm-activation-script.html#Troubleshoot
+echo 请查看此页面获取帮助。%mas%idm-activation-script.html#Troubleshoot
 goto done2
 )
 
 ::========================================================================================================================================
 
-::  Check if the current user SID is syncing with the HKCU entries
+::  检查当前用户 SID 是否与 HKCU 条目同步
 
 %nul% reg delete HKCU\IAS_TEST /f
 %nul% reg delete HKU\%_sid%\IAS_TEST /f
@@ -346,7 +347,7 @@ set HKCUsync=1
 %nul% reg delete HKCU\IAS_TEST /f
 %nul% reg delete HKU\%_sid%\IAS_TEST /f
 
-::  Below code also works for ARM64 Windows 10 (including x64 bit emulation)
+::  以下代码也适用于 ARM64 Windows 10（包括 x64 模拟）
 
 for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment" /v PROCESSOR_ARCHITECTURE') do set arch=%%b
 if /i not "%arch%"=="x86" set arch=x64
@@ -371,14 +372,14 @@ if %arch%==x86 set "IDMan=%ProgramFiles%\Internet Download Manager\IDMan.exe"
 if not exist %SystemRoot%\Temp md %SystemRoot%\Temp
 set "idmcheck=tasklist /fi "imagename eq idman.exe" | findstr /i "idman.exe" %nul1%"
 
-::  Check CLSID registry access
+::  检查 CLSID 注册表访问权限
 
 %nul% reg add %CLSID2%\IAS_TEST
 %nul% reg query %CLSID2%\IAS_TEST || (
 %eline%
-echo Failed to write in %CLSID2%
+echo 无法写入 %CLSID2%
 echo:
-echo Check this page for help. %mas%idm-activation-script.html#Troubleshoot
+echo 请查看此页面获取帮助。%mas%idm-activation-script.html#Troubleshoot
 goto done2
 )
 
@@ -393,7 +394,7 @@ if %_freeze%==1 (set frz=1&goto :_activate)
 :MainMenu
 
 cls
-title  IDM Activation Script %iasver%
+title  IDM 激活脚本 %iasver%
 if not defined terminal mode 75, 28
 
 echo:
@@ -401,25 +402,23 @@ echo:
 echo:
 echo:
 echo:
-echo:                This script is NOT working with latest IDM.     
+echo                 此脚本不适用于最新版 IDM。
 echo:            ___________________________________________________ 
 echo:                                                               
-echo:               [1] Freeze Trial
-echo:               [2] Activate
-echo:               [3] Reset Activation / Trial
+echo                [1] 冻结试用
+echo                [2] 激活
+echo                [3] 重置激活和试用状态
 echo:               _____________________________________________   
 echo:                                                               
-echo:               [4] Download IDM
-echo:               [5] Help
-echo:               [0] Exit
+echo                [4] 下载 IDM
+echo                [0] 退出
 echo:            ___________________________________________________
 echo:         
-call :_color2 %_White% "             " %_Green% "Enter a menu option in the Keyboard [1,2,3,4,5,0]"
-choice /C:123450 /N
+call :_color2 %_White% "             " %_Green% "请输入菜单选项 [1,2,3,4,0]"
+choice /C:12340 /N
 set _erl=%errorlevel%
 
-if %_erl%==6 exit /b
-if %_erl%==5 start https://github.com/WindowsAddict/IDM-Activation-Script & start https://massgrave.dev/idm-activation-script & goto MainMenu
+if %_erl%==5 exit /b
 if %_erl%==4 start https://www.internetdownloadmanager.com/download.html & goto MainMenu
 if %_erl%==3 goto _reset
 if %_erl%==2 (set frz=0&goto :_activate)
@@ -445,27 +444,27 @@ set _time=
 for /f %%a in ('%psc% "(Get-Date).ToString('yyyyMMdd-HHmmssfff')"') do set _time=%%a
 
 echo:
-echo Creating backup of CLSID registry keys in %SystemRoot%\Temp
+echo 正在将 CLSID 注册表项备份到 %SystemRoot%\Temp
 
 reg export %CLSID% "%SystemRoot%\Temp\_Backup_HKCU_CLSID_%_time%.reg"
 if not %HKCUsync%==1 reg export %CLSID2% "%SystemRoot%\Temp\_Backup_HKU-%_sid%_CLSID_%_time%.reg"
 
 call :delete_queue
-%psc% "$sid = '%_sid%'; $HKCUsync = %HKCUsync%; $lockKey = $null; $deleteKey = 1; $f=[io.file]::ReadAllText('!_batp!') -split ':regscan\:.*';iex ($f[1])"
+%psc% "$sid = '%_sid%'; $HKCUsync = %HKCUsync%; $lockKey = $null; $deleteKey = 1; $f=[io.file]::ReadAllText('!_batp!', [Text.Encoding]::GetEncoding(936)) -split ':regscan\:.*';iex ($f[1])"
 
 call :add_key
 
 echo:
 echo %line%
 echo:
-call :_color %Green% "The IDM reset process has been completed."
+call :_color %Green% "IDM 重置过程已完成。"
 
 goto done
 
 :delete_queue
 
 echo:
-echo Deleting IDM registry keys...
+echo 正在删除 IDM 注册表项……
 echo:
 
 for %%# in (
@@ -507,10 +506,10 @@ reg delete %reg% /f %nul%
 
 if "%errorlevel%"=="0" (
 set "reg=%reg:"=%"
-echo Deleted - !reg!
+echo 已删除 - !reg!
 ) else (
 set "reg=%reg:"=%"
-call :_color2 %Red% "Failed - !reg!"
+call :_color2 %Red% "失败 - !reg!"
 )
 
 exit /b
@@ -531,34 +530,34 @@ if %frz%==0 if %_unattended%==0 (
 echo:
 echo %line%
 echo:
-echo      Activation is not working for some users and IDM may show fake serial nag screen.
+echo      激活功能对部分用户无效，IDM 可能会弹出虚假序列号提示。
 echo:
-call :_color2 %_White% "     " %_Green% "Its recommended to use Freeze Trial option instead."
+call :_color2 %_White% "     " %_Green% "建议改用“冻结试用”选项。"
 echo %line%
 echo:
-choice /C:19 /N /M ">    [1] Go Back [9] Activate : "
+choice /C:19 /N /M ">    [1] 返回 [9] 激活："
 if !errorlevel!==1 goto :MainMenu
 cls
 )
 
 echo:
 if not exist "%IDMan%" (
-call :_color %Red% "IDM [Internet Download Manager] is not Installed."
-echo You can download it from  https://www.internetdownloadmanager.com/download.html
+call :_color %Red% "尚未安装 IDM [Internet Download Manager]。"
+echo 你可以从此处下载：https://www.internetdownloadmanager.com/download.html
 goto done
 )
 
-:: Internet check with internetdownloadmanager.com ping and port 80 test
+:: 通过 ping 和 80 端口测试检查与 internetdownloadmanager.com 的网络连接
 
 set _int=
 for /f "delims=[] tokens=2" %%# in ('ping -n 1 internetdownloadmanager.com') do (if not [%%#]==[] set _int=1)
 
 if not defined _int (
 %psc% "$t = New-Object Net.Sockets.TcpClient;try{$t.Connect("""internetdownloadmanager.com""", 80)}catch{};$t.Connected" | findstr /i "true" %nul1% || (
-call :_color %Red% "Unable to connect internetdownloadmanager.com, aborting..."
+call :_color %Red% "无法连接 internetdownloadmanager.com，正在退出……"
 goto done
 )
-call :_color %Gray% "Ping command failed for internetdownloadmanager.com"
+call :_color %Gray% "对 internetdownloadmanager.com 执行 ping 命令失败"
 echo:
 )
 
@@ -567,7 +566,7 @@ for /f "skip=2 tokens=2*" %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Cont
 for /f "tokens=6-7 delims=[]. " %%i in ('ver') do if "%%j"=="" (set fullbuild=%%i) else (set fullbuild=%%i.%%j)
 for /f "tokens=2*" %%a in ('reg query "HKU\%_sid%\Software\DownloadManager" /v idmvers %nul6%') do set "IDMver=%%b"
 
-echo Checking Info - [%regwinos% ^| %fullbuild% ^| %regarch% ^| IDM: %IDMver%]
+echo 正在检查信息 - [%regwinos% ^| %fullbuild% ^| %regarch% ^| IDM: %IDMver%]
 
 %idmcheck% && (echo: & taskkill /f /im idman.exe)
 
@@ -575,7 +574,7 @@ set _time=
 for /f %%a in ('%psc% "(Get-Date).ToString('yyyyMMdd-HHmmssfff')"') do set _time=%%a
 
 echo:
-echo Creating backup of CLSID registry keys in %SystemRoot%\Temp
+echo 正在将 CLSID 注册表项备份到 %SystemRoot%\Temp
 
 reg export %CLSID% "%SystemRoot%\Temp\_Backup_HKCU_CLSID_%_time%.reg"
 if not %HKCUsync%==1 reg export %CLSID2% "%SystemRoot%\Temp\_Backup_HKU-%_sid%_CLSID_%_time%.reg"
@@ -583,32 +582,32 @@ if not %HKCUsync%==1 reg export %CLSID2% "%SystemRoot%\Temp\_Backup_HKU-%_sid%_C
 call :delete_queue
 call :add_key
 
-%psc% "$sid = '%_sid%'; $HKCUsync = %HKCUsync%; $lockKey = 1; $deleteKey = $null; $toggle = 1; $f=[io.file]::ReadAllText('!_batp!') -split ':regscan\:.*';iex ($f[1])"
+%psc% "$sid = '%_sid%'; $HKCUsync = %HKCUsync%; $lockKey = 1; $deleteKey = $null; $toggle = 1; $f=[io.file]::ReadAllText('!_batp!', [Text.Encoding]::GetEncoding(936)) -split ':regscan\:.*';iex ($f[1])"
 
 if %frz%==0 call :register_IDM
 
 call :download_files
 if not defined _fileexist (
 %eline%
-echo Error: Unable to download files with IDM.
+echo 错误：无法使用 IDM 下载文件。
 echo:
-echo Help: %mas%idm-activation-script.html#Troubleshoot
+echo 帮助：%mas%idm-activation-script.html#Troubleshoot
 goto :done
 )
 
-%psc% "$sid = '%_sid%'; $HKCUsync = %HKCUsync%; $lockKey = 1; $deleteKey = $null; $f=[io.file]::ReadAllText('!_batp!') -split ':regscan\:.*';iex ($f[1])"
+%psc% "$sid = '%_sid%'; $HKCUsync = %HKCUsync%; $lockKey = 1; $deleteKey = $null; $f=[io.file]::ReadAllText('!_batp!', [Text.Encoding]::GetEncoding(936)) -split ':regscan\:.*';iex ($f[1])"
 
 echo:
 echo %line%
 echo:
 if %frz%==0 (
-call :_color %Green% "The IDM Activation process has been completed."
+call :_color %Green% "IDM 激活过程已完成。"
 echo:
-call :_color %Gray% "If the fake serial screen appears, use the Freeze Trial option instead."
+call :_color %Gray% "如果出现虚假序列号提示，请改用“冻结试用”选项。"
 ) else (
-call :_color %Green% "The IDM 30 days trial period is successfully freezed for Lifetime."
+call :_color %Green% "IDM 的 30 天试用期已成功永久冻结。"
 echo:
-call :_color %Gray% "If IDM is showing a popup to register, reinstall IDM."
+call :_color %Gray% "如果 IDM 弹出注册提示，请重新安装 IDM。"
 )
 
 ::========================================================================================================================================
@@ -621,10 +620,10 @@ echo:
 if %_unattended%==1 timeout /t 2 & exit /b
 
 if defined terminal (
-call :_color %_Yellow% "Press 0 key to return..."
+call :_color %_Yellow% "按 0 键返回……"
 choice /c 0 /n
 ) else (
-call :_color %_Yellow% "Press any key to return..."
+call :_color %_Yellow% "按任意键返回……"
 pause %nul1%
 )
 goto MainMenu
@@ -634,10 +633,10 @@ goto MainMenu
 if %_unattended%==1 timeout /t 2 & exit /b
 
 if defined terminal (
-echo Press 0 key to exit...
+echo 按 0 键退出……
 choice /c 0 /n
 ) else (
-echo Press any key to exit...
+echo 按任意键退出……
 pause %nul1%
 )
 exit /b
@@ -653,7 +652,7 @@ exit /b
 :register_IDM
 
 echo:
-echo Applying registration details...
+echo 正在应用注册信息……
 echo:
 
 set /a fname = %random% %% 9999 + 1000
@@ -678,7 +677,7 @@ exit /b
 :download_files
 
 echo:
-echo Triggering a few downloads to create certain registry keys, please wait...
+echo 正在触发若干下载以创建特定的注册表项，请稍候……
 echo:
 
 set "file=%SystemRoot%\Temp\temp.png"
@@ -716,7 +715,7 @@ goto :Check_file
 :add_key
 
 echo:
-echo Adding registry key...
+echo 正在添加注册表项……
 echo:
 
 set "reg="%HKLM%" /v "AdvIntDriverEnabled2""
@@ -727,10 +726,10 @@ reg add %reg% /t REG_DWORD /d "1" /f %nul%
 
 if "%errorlevel%"=="0" (
 set "reg=%reg:"=%"
-echo Added - !reg!
+echo 已添加 - !reg!
 ) else (
 set "reg=%reg:"=%"
-call :_color2 %Red% "Failed - !reg!"
+call :_color2 %Red% "失败 - !reg!"
 )
 exit /b
 
@@ -752,7 +751,7 @@ foreach ($regPath in $regPaths) {
     }
 	
 	Write-Host
-	Write-Host "Searching IDM CLSID Registry Keys in $regPath"
+	Write-Host "正在 $regPath 中搜索 IDM CLSID 注册表项"
 	Write-Host
 	
     $subKeys = Get-ChildItem -Path $regPath -ErrorAction SilentlyContinue -ErrorVariable lockedKeys | Where-Object { $_.PSChildName -match '^\{[A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{12}\}$' }
@@ -760,7 +759,7 @@ foreach ($regPath in $regPaths) {
     foreach ($lockedKey in $lockedKeys) {
         $leafValue = Split-Path -Path $lockedKey.TargetObject -Leaf
         $finalValues += $leafValue
-        Write-Output "$leafValue - Found Locked Key"
+        Write-Output "$leafValue - 找到已锁定的注册表项"
     }
 
     if ($subKeys -eq $null) {
@@ -778,30 +777,30 @@ foreach ($regPath in $regPaths) {
 
         if (($defaultValue -match "^\d+$") -and ($key.SubKeyCount -eq 0)) {
             $finalValues += $($key.PSChildName)
-            Write-Output "$($key.PSChildName) - Found Digit In Default and No Subkeys"
+            Write-Output "$($key.PSChildName) - 默认值包含数字且没有子项"
             continue
         }
         if (($defaultValue -match "\+|=") -and ($key.SubKeyCount -eq 0)) {
             $finalValues += $($key.PSChildName)
-            Write-Output "$($key.PSChildName) - Found + or = In Default and No Subkeys"
+            Write-Output "$($key.PSChildName) - 默认值包含 + 或 = 且没有子项"
             continue
         }
         $versionValue = Get-ItemProperty -Path "$fullPath\Version" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty '(default)' -ErrorAction SilentlyContinue
         if (($versionValue -match "^\d+$") -and ($key.SubKeyCount -eq 1)) {
             $finalValues += $($key.PSChildName)
-            Write-Output "$($key.PSChildName) - Found Digit In \Version and No Other Subkeys"
+            Write-Output "$($key.PSChildName) - \Version 中包含数字且没有其他子项"
             continue
         }
         $keyValues.PSObject.Properties | ForEach-Object {
             if ($_.Name -match "MData|Model|scansk|Therad") {
                 $finalValues += $($key.PSChildName)
-                Write-Output "$($key.PSChildName) - Found MData Model scansk Therad"
+                Write-Output "$($key.PSChildName) - 找到 MData、Model、scansk 或 Therad"
                 continue
             }
         }
         if (($key.ValueCount -eq 0) -and ($key.SubKeyCount -eq 0)) {
             $finalValues += $($key.PSChildName)
-            Write-Output "$($key.PSChildName) - Found Empty Key"
+            Write-Output "$($key.PSChildName) - 找到空注册表项"
             continue
         }
     }
@@ -812,21 +811,21 @@ $finalValues = @($finalValues | Select-Object -Unique)
 if ($finalValues -ne $null) {
     Write-Host
     if ($lockKey -ne $null) {
-        Write-Host "Locking IDM CLSID Registry Keys..."
+        Write-Host "正在锁定 IDM CLSID 注册表项……"
     }
     if ($deleteKey -ne $null) {
-        Write-Host "Deleting IDM CLSID Registry Keys..."
+        Write-Host "正在删除 IDM CLSID 注册表项……"
     }
     Write-Host
 } else {
-    Write-Host "IDM CLSID Registry Keys are not found."
+    Write-Host "找不到 IDM CLSID 注册表项。"
 	Exit
 }
 
 if (($finalValues.Count -gt 20) -and ($toggle -ne $null)) {
 	$lockKey = $null
 	$deleteKey = 1
-    Write-Host "The IDM keys count is more than 20. Deleting them now instead of locking..."
+    Write-Host "IDM 注册表项数量超过 20 个，现在改为删除而不是锁定……"
 	Write-Host
 }
 
@@ -889,10 +888,10 @@ foreach ($regPath in $regPaths) {
             Take-Permissions $rootKey $regKey
             try {
                 Remove-Item -Path $fullPath -Force -Recurse -ErrorAction Stop
-                Write-Host -back 'DarkRed' -fore 'white' "Failed - $fullPath"
+                Write-Host -back 'DarkRed' -fore 'white' "失败 - $fullPath"
             }
             catch {
-                Write-Host "Locked - $fullPath"
+                Write-Host "已锁定 - $fullPath"
             }
         }
 
@@ -903,14 +902,14 @@ foreach ($regPath in $regPaths) {
                     Take-Permissions $rootKey $regKey
                     try {
                         Remove-Item -Path $fullPath -Force -Recurse -ErrorAction Stop
-                        Write-Host "Deleted - $fullPath"
+                        Write-Host "已删除 - $fullPath"
                     }
                     catch {
-                        Write-Host -back 'DarkRed' -fore 'white' "Failed - $fullPath"
+                        Write-Host -back 'DarkRed' -fore 'white' "失败 - $fullPath"
                     }
                 }
                 else {
-                    Write-Host "Deleted - $fullPath"
+                    Write-Host "已删除 - $fullPath"
                 }
             }
         }
@@ -939,4 +938,4 @@ echo %esc%[%~1%~2%esc%[%~3%~4%esc%[0m
 exit /b
 
 ::========================================================================================================================================
-:: Leave empty line below
+:: 请在本行下方保留一个空行
